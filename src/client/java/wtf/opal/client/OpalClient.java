@@ -111,6 +111,7 @@ public final class OpalClient {
                     new NoHurtCameraModule(),
                     new PostProcessingModule(),
                     new HaloModule(),
+                    new KillEffectModule(),
                     // World
                     new ScaffoldModule(),
                     new TimerModule(),
