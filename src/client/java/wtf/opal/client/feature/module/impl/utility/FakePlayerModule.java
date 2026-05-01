@@ -13,7 +13,9 @@ import wtf.opal.client.feature.module.ModuleCategory;
 import wtf.opal.client.feature.module.property.impl.StringProperty;
 import wtf.opal.client.feature.module.property.impl.bool.BooleanProperty;
 import wtf.opal.event.impl.game.PreGameTickEvent;
+import wtf.opal.event.impl.game.player.interaction.AttackEvent;
 import wtf.opal.event.subscriber.Subscribe;
+import wtf.opal.utility.player.PlayerUtility;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +34,7 @@ public final class FakePlayerModule extends Module {
     private final StringProperty name = new StringProperty("Name", "FakePlayer");
     private final BooleanProperty copyInventory = new BooleanProperty("Copy inventory", true);
     private final BooleanProperty autoTotemHands = new BooleanProperty("AutoTotem", true);
+    private final BooleanProperty damage = new BooleanProperty("Damage", true);
 
     private final BooleanProperty record = new BooleanProperty("Record", false);
     private final BooleanProperty play = new BooleanProperty("Play", false);
@@ -43,7 +46,7 @@ public final class FakePlayerModule extends Module {
 
     public FakePlayerModule() {
         super("Fake Player", "Spawns a client-side fake player entity.", ModuleCategory.UTILITY);
-        addProperties(name, copyInventory, autoTotemHands, record, play);
+        addProperties(name, copyInventory, autoTotemHands, damage, record, play);
     }
 
     @Override
@@ -126,6 +129,30 @@ public final class FakePlayerModule extends Module {
                 playbackIndex = 0;
             }
             applyState(recorded.get(playbackIndex));
+        }
+    }
+
+    @Subscribe
+    public void onAttack(final AttackEvent event) {
+        if (!damage.getValue()) return;
+        if (mc.player == null || mc.world == null) return;
+        if (fakePlayer == null) return;
+
+        if (event.getTarget() == null || event.getTarget().getId() != fakePlayer.getId()) {
+            return;
+        }
+
+        final float amount = (float) Math.max(1.0, PlayerUtility.getStackAttackDamage(mc.player.getMainHandStack()));
+
+        // Client-side fake player doesn't have a server world; simulate damage locally.
+        fakePlayer.setHealth(Math.max(0.0F, fakePlayer.getHealth() - amount));
+        fakePlayer.animateDamage(amount);
+
+        if (fakePlayer.getHealth() <= 0.0F) {
+            mc.world.removeEntity(fakePlayer.getId(), Entity.RemovalReason.KILLED);
+            fakePlayer = null;
+            // Disable module to avoid leaving it in a broken state.
+            setEnabled(false);
         }
     }
 
