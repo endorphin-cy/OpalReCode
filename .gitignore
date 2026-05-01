@@ -1,40 +1,47 @@
-# gradle
-
+# Gradle
 .gradle/
 build/
 out/
 classes/
 
-# eclipse
-
-*.launch
-
-# idea
-
+# IntelliJ IDEA
 .idea/
 *.iml
 *.ipr
 *.iws
 
-# vscode
-
+# Eclipse / VSCode
+*.launch
 .settings/
 .vscode/
 bin/
 .classpath
 .project
 
-# macos
-
-*.DS_Store
-
-# fabric
-
+# Fabric
 run/
 
-# java
+# macOS
+*.DS_Store
 
+# Java / logs / crash dumps
+*.class
+*.log
 hs_err_*.log
+hs_err_pid*
 replay_*.log
 *.hprof
 *.jfr
+
+# Archives
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
