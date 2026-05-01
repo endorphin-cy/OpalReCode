@@ -8,6 +8,7 @@ import wtf.opal.client.feature.module.ModuleCategory;
 import wtf.opal.client.feature.module.impl.visual.overlay.impl.client.ClientElements;
 import wtf.opal.client.feature.module.impl.visual.overlay.impl.compass.Compass2DElement;
 import wtf.opal.client.feature.module.impl.visual.overlay.impl.dynamicisland.DynamicIslandElement;
+import wtf.opal.client.feature.module.impl.visual.overlay.impl.keybinds.KeyBindsElement;
 import wtf.opal.client.feature.module.impl.visual.overlay.impl.music.MusicInfoElement;
 import wtf.opal.client.feature.module.impl.visual.overlay.impl.modulelist.ToggledModulesElement;
 import wtf.opal.client.feature.module.impl.visual.overlay.impl.notifications.NotificationsElement;
@@ -86,6 +87,7 @@ OverlayModule extends Module {
         this.register(new SessionInfoElement(this));
         this.register(new MusicInfoElement(this));
         this.register(new Compass2DElement(this));
+        this.register(new KeyBindsElement(this));
         this.recodeStatusEffects = this.register(new RecodeStatusEffectsElement(this));
         this.notifications = this.register(new NotificationsElement(this));
 
