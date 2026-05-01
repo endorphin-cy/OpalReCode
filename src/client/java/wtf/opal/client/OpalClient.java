@@ -97,6 +97,8 @@ public final class OpalClient {
                     new NcpMaceKillModule(),
                     new AutoCrystalModule(),
                     new AutoTotemModule(),
+                    new BurrowModule(),
+                    new SurroundModule(),
                     // Visual
                     new ClickGUIModule(),
                     new FullBrightModule(),
@@ -141,6 +143,7 @@ public final class OpalClient {
                     new FastUseModule(),
                     new NoFallModule(),
                     new AutoLogModule(),
+                    new AutoPotModule(),
                     new ChestStealerModule(),
                     new InventoryManagerModule(),
                     new AutoArmorModule(),

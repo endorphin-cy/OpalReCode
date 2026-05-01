@@ -25,7 +25,6 @@ import wtf.opal.client.feature.module.impl.combat.BlockModule;
 import wtf.opal.client.feature.module.impl.combat.killaura.target.CurrentTarget;
 import wtf.opal.client.feature.module.impl.combat.killaura.target.KillAuraTargeting;
 import wtf.opal.client.feature.module.impl.combat.velocity.VelocityModule;
-import wtf.opal.client.feature.module.impl.combat.velocity.impl.WatchdogVelocity;
 import wtf.opal.client.feature.module.impl.world.breaker.BreakerModule;
 import wtf.opal.client.feature.module.impl.world.scaffold.ScaffoldModule;
 import wtf.opal.client.renderer.world.WorldRenderer;
@@ -142,8 +141,8 @@ public final class KillAuraModule extends Module {
 
     private boolean isAttackSwingAvailable(final CurrentTarget target) {
         final VelocityModule velocityModule = OpalClient.getInstance().getModuleRepository().getModule(VelocityModule.class);
-        if (target.getKillAuraTarget().isAttackAvailable() || this.attacks > 0 ||
-                velocityModule.isEnabled() && velocityModule.getActiveMode() instanceof WatchdogVelocity watchdogVelocity && watchdogVelocity.isSprintReset()) {
+        // Legacy logic depended on Velocity sub-modes; the re-coded Velocity no longer exposes them.
+        if (target.getKillAuraTarget().isAttackAvailable() || this.attacks > 0) {
             return true;
         }
         return SwingDelay.isSwingAvailable(this.settings.getCpsProperty(), false);

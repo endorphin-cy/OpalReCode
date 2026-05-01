@@ -17,7 +17,6 @@ import wtf.opal.client.feature.helper.impl.player.mouse.MouseHelper;
 import wtf.opal.client.feature.helper.impl.player.slot.SlotHelper;
 import wtf.opal.client.feature.module.impl.combat.BlockModule;
 import wtf.opal.client.feature.module.impl.movement.noslow.NoSlowModule;
-import wtf.opal.client.feature.module.impl.movement.noslow.impl.WatchdogNoSlow;
 import wtf.opal.client.feature.module.impl.visual.AnimationsModule;
 import wtf.opal.client.feature.module.repository.ModuleRepository;
 import wtf.opal.duck.BipedEntityRenderStateAccess;
