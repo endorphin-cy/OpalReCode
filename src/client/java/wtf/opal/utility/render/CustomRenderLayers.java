@@ -9,7 +9,6 @@ import net.minecraft.client.render.RenderPhase;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
-import org.joml.Vector4f;
 
 import java.util.OptionalDouble;
 import java.util.function.Function;
@@ -85,3 +84,4 @@ public class CustomRenderLayers {
     }
 
 }
+
