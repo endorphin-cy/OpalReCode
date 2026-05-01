@@ -91,18 +91,18 @@ public final class NotificationsElement implements IOverlayElement {
             nvgShapeAntiAlias(VG, true);
 
             if (usesToggleIcon) {
-                final float toggleW = 16.0F;
-                final float toggleH = 9.0F;
-                final float ix = x + padding + 0.5F;
-                final float iy = y + (height - toggleH) * 0.5F;
+                // The provided toggle assets are 48x48. Draw them square to avoid aspect distortion.
+                final float iconBox = 14.0F;
+                final float ix = x + padding + (iconAreaW - iconBox) * 0.5F;
+                final float iy = y + (height - iconBox) * 0.5F;
 
-                // Small pill behind the toggle icon (avoid the large square).
-                NVGRenderer.roundedRect(ix - 1.0F, iy - 1.0F, toggleW + 2.0F, toggleH + 2.0F, 3.5F,
-                        ColorUtility.applyOpacity(ColorUtility.darker(iconColor, 0.6F), 0.30F));
+                // Soft rounded backing behind the icon.
+                NVGRenderer.roundedRect(ix - 1.0F, iy - 1.0F, iconBox + 2.0F, iconBox + 2.0F, 4.0F,
+                        ColorUtility.applyOpacity(ColorUtility.darker(iconColor, 0.6F), 0.26F));
 
                 final NVGImageRenderer img = ImageRepository.getImage(iconTexturePath, 0);
                 if (img != null) {
-                    img.drawImage(ix, iy, toggleW, toggleH);
+                    img.drawImage(ix, iy, iconBox, iconBox);
                 }
             } else {
                 final float iconOffset = iconSize + padding;

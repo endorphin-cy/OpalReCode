@@ -45,3 +45,6 @@ replay_*.log
 # Mobile Tools for Java (J2ME)
 .mtj.tmp/
 
+# Codex
+.codex/
+
