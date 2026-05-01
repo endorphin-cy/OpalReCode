@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "endorphins",
+  "version": "${version}",
+  "name": "Endorphins",
+  "description": "Endorphins client",
+  "authors": [
+    "AICoder"
+  ],
+  "accessWidener": "endorphins.accesswidener",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.aicoder.Vitality"
+    ]
+  },
+  "mixins": [
+    "endorphins.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.21.1",
+    "java": ">=17"
+  },
+  "suggests": {
+    "another-mod": "*"
+  }
+}
