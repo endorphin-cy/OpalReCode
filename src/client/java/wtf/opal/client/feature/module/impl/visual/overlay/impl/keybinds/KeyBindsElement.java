@@ -12,6 +12,7 @@ import wtf.opal.client.feature.module.property.impl.ScreenPositionProperty;
 import wtf.opal.client.renderer.NVGRenderer;
 import wtf.opal.client.renderer.repository.FontRepository;
 import wtf.opal.client.renderer.text.NVGTextRenderer;
+import wtf.opal.utility.render.ColorUtility;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -80,10 +81,10 @@ public final class KeyBindsElement implements IOverlayElement {
             NVGRenderer.roundedRect(x, y, width, height, radius, 0x80090909);
 
             // header
-            TITLE_FONT.drawString(header, x + width * 0.5F, y + padding + headerH * 0.5F + 0.5F, headerSize, 0xFFFFFFFF, false, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+            TITLE_FONT.drawString(header, x + width * 0.5F, y + padding + headerH * 0.5F + 0.5F, headerSize, ColorUtility.getHudTextColor(1.0F), false, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
 
             // small "keyboard" icon on the right
-            ICON_FONT.drawString("\ue312", x + width - padding - 2.0F, y + padding + headerH * 0.5F + 0.5F, 10.5F, 0x55FFFFFF, false, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
+            ICON_FONT.drawString("\ue312", x + width - padding - 2.0F, y + padding + headerH * 0.5F + 0.5F, 10.5F, ColorUtility.getHudMutedTextColor(0.55F), false, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
 
             // divider (SessionInfo style)
             final float dividerY = y + padding + headerH + headerGap;
@@ -92,8 +93,8 @@ public final class KeyBindsElement implements IOverlayElement {
             float cy = dividerY + dividerGap + rowH * 0.5F;
             for (final Entry e : entries) {
                 // Match SessionInfo vibe: label is softer gray; value is white/bold.
-                ROW_FONT.drawString(e.name, x + padding, cy, rowSize, 0xFFBFC2C8, false, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-                ROW_BOLD_FONT.drawString(e.key, x + width - padding, cy, rowSize, 0xFFFFFFFF, false, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
+                ROW_FONT.drawString(e.name, x + padding, cy, rowSize, ColorUtility.getHudMutedTextColor(0.92F), false, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+                ROW_BOLD_FONT.drawString(e.key, x + width - padding, cy, rowSize, ColorUtility.getHudTextColor(1.0F), false, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
                 cy += rowH;
             }
         });

@@ -163,15 +163,15 @@ public final class TargetInfoElement implements IOverlayElement {
             final float textTop = fy + (height - textBlockH) * 0.5F;
 
             float cursorY = textTop + nameH;
-            nameFont.drawString(nameLine, textX, cursorY, NAME_FONT_SIZE, 0xFFFFFFFF);
+            nameFont.drawString(nameLine, textX, cursorY, NAME_FONT_SIZE, ColorUtility.getHudTextColor(1.0F));
 
             cursorY += LINE_GAP + hpH;
             if (showTotems) {
-                MEDIUM_FONT.drawString(totemLine, textX, cursorY, HP_FONT_SIZE, 0xFFFFFFFF);
+                MEDIUM_FONT.drawString(totemLine, textX, cursorY, HP_FONT_SIZE, ColorUtility.getHudMutedTextColor(0.95F));
                 cursorY += LINE_GAP + hpH;
             }
 
-            MEDIUM_FONT.drawString(hpLine, textX, cursorY, HP_FONT_SIZE, 0xFFFFFFFF);
+            MEDIUM_FONT.drawString(hpLine, textX, cursorY, HP_FONT_SIZE, ColorUtility.getHudMutedTextColor(0.95F));
 
             if (showHealthBar) {
                 final float barY = cursorY + HEALTH_BAR_GAP;

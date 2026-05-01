@@ -124,7 +124,7 @@ public final class RecodeStatusEffectsElement implements IOverlayElement {
                 final float cy = y + i * (cardH + spacing);
 
                 final int effectColor = ColorUtility.applyOpacity(effect.getColor(), 255);
-                final int textColor = 0xFFFFFFFF;
+                final int textColor = ColorUtility.getHudTextColor(1.0F);
 
                 // Background
                 NVGRenderer.roundedRect(x, cy, cardW, cardH, radius, NVGRenderer.BLUR_PAINT);

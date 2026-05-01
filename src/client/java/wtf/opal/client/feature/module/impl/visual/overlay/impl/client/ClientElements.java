@@ -75,7 +75,13 @@ public final class ClientElements implements IOverlayElement {
                     BOLD_FONT.drawGradientStringWithShadow(prefix, x, y, FONT_SIZE, colors.first, colors.second);
 
                     final Vec3d pos = mc.player.getEntityPos();
-                    REGULAR_FONT.drawStringWithShadow(String.format("%.0f %.0f %.0f", pos.x, pos.y, pos.z), prefixWidth + 2, y, FONT_SIZE, -1);
+                    REGULAR_FONT.drawStringWithShadow(
+                            String.format("%.0f %.0f %.0f", pos.x, pos.y, pos.z),
+                            prefixWidth + 2,
+                            y,
+                            FONT_SIZE,
+                            ColorUtility.getHudMutedTextColor(0.92F)
+                    );
 
                     y -= FONT_HEIGHT;
                 }
@@ -85,7 +91,13 @@ public final class ClientElements implements IOverlayElement {
                     final float prefixWidth = BOLD_FONT.getStringWidth(prefix, FONT_SIZE);
 
                     BOLD_FONT.drawGradientStringWithShadow(prefix, x, y, FONT_SIZE, colors.first, colors.second);
-                    REGULAR_FONT.drawStringWithShadow(String.valueOf(MoveUtility.getBlocksPerSecond()), prefixWidth + 2, y, FONT_SIZE, -1);
+                    REGULAR_FONT.drawStringWithShadow(
+                            String.valueOf(MoveUtility.getBlocksPerSecond()),
+                            prefixWidth + 2,
+                            y,
+                            FONT_SIZE,
+                            ColorUtility.getHudMutedTextColor(0.92F)
+                    );
 
                     y -= FONT_HEIGHT;
                 }
@@ -95,7 +107,13 @@ public final class ClientElements implements IOverlayElement {
                     final float prefixWidth = BOLD_FONT.getStringWidth(prefix, FONT_SIZE);
 
                     BOLD_FONT.drawGradientStringWithShadow(prefix, x, y, FONT_SIZE, colors.first, colors.second);
-                    REGULAR_FONT.drawStringWithShadow(String.valueOf(mc.getCurrentFps()), prefixWidth + 2, y, FONT_SIZE, -1);
+                    REGULAR_FONT.drawStringWithShadow(
+                            String.valueOf(mc.getCurrentFps()),
+                            prefixWidth + 2,
+                            y,
+                            FONT_SIZE,
+                            ColorUtility.getHudMutedTextColor(0.92F)
+                    );
                 }
             });
         }

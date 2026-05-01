@@ -110,8 +110,8 @@ public final class NotificationsElement implements IOverlayElement {
                 ICON_FONT.drawString(notification.getType().getIcon(), x + padding + 1.25F, y + (padding * 3) + iconOffset / 2, iconSize, iconColor);
             }
 
-            TITLE_FONT.drawString(notification.getTitle(), x + (padding * 2) + iconAreaW, y + (padding * 3), 7, -1);
-            DESCRIPTION_FONT.drawString(notification.getDescription(), x + (padding * 2) + iconAreaW, y + (padding * 3) + 7.5F, 6.5F, 0xFFAAAAAA);
+            TITLE_FONT.drawString(notification.getTitle(), x + (padding * 2) + iconAreaW, y + (padding * 3), 7, ColorUtility.getHudTextColor(1.0F));
+            DESCRIPTION_FONT.drawString(notification.getDescription(), x + (padding * 2) + iconAreaW, y + (padding * 3) + 7.5F, 6.5F, ColorUtility.getHudMutedTextColor(0.92F));
 
             if (notification.hasExpired() && animation.getValue() == scaledWidth + xOffset) {
                 notifications.remove(notification);

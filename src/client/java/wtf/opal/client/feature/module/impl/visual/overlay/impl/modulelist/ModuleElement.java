@@ -7,6 +7,7 @@ import wtf.opal.client.feature.module.Module;
 import wtf.opal.client.renderer.NVGRenderer;
 import wtf.opal.client.renderer.repository.FontRepository;
 import wtf.opal.client.renderer.text.NVGTextRenderer;
+import wtf.opal.utility.render.ColorUtility;
 import wtf.opal.utility.render.animation.Animation;
 import wtf.opal.utility.render.animation.Easing;
 
@@ -36,7 +37,6 @@ public final class ModuleElement implements Comparable<ModuleElement> {
     private static final float ICON_SIZE = 11.0F;
 
     private static final int BG_COLOR = 0xB0101010;
-    private static final int FG_COLOR = 0xFFB7B7B7;
 
     public ModuleElement(ToggledSettings settings, Module module) {
         this.settings = settings;
@@ -91,7 +91,7 @@ public final class ModuleElement implements Comparable<ModuleElement> {
                             left + CIRCLE_SIZE * 0.5F,
                             top + ITEM_H * 0.5F + 0.25F,
                             ICON_SIZE,
-                            FG_COLOR,
+                            ColorUtility.getHudMutedTextColor(0.92F),
                             false,
                             NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE
                     );
@@ -102,7 +102,7 @@ public final class ModuleElement implements Comparable<ModuleElement> {
                             left + CIRCLE_SIZE + GAP + PILL_PAD_X,
                             top + ITEM_H * 0.5F + 0.2F,
                             TEXT_SIZE,
-                            FG_COLOR,
+                            ColorUtility.getHudMutedTextColor(0.92F),
                             false,
                             NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE
                     );

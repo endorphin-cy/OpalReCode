@@ -19,6 +19,28 @@ public final class ColorUtility {
         return overlayModule.getThemeMode().getValue().getColors();
     }
 
+    public static Pair<Integer, Integer> getHudGradient() {
+        return getClientTheme();
+    }
+
+    /**
+     * HUD text color derived from the current Overlay theme colors.
+     * Uses a 50/50 blend of theme primary/secondary so single-color text still "tracks" the gradient theme.
+     */
+    public static int getHudTextColor(final float alpha) {
+        final Pair<Integer, Integer> theme = getClientTheme();
+        final int blended = interpolateColors(theme.first, theme.second, 0.5F);
+        return applyOpacity(blended, alpha);
+    }
+
+    /**
+     * Secondary HUD text color (muted) derived from the current Overlay theme colors.
+     */
+    public static int getHudMutedTextColor(final float alpha) {
+        final int base = getHudTextColor(1.0F);
+        return applyOpacity(darker(base, 0.25F), alpha);
+    }
+
     public static int getShadowColor(final int color) {
         return (color & 0xFCFCFC) >> 2 | color & 0xFF000000;
     }

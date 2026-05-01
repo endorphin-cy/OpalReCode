@@ -20,6 +20,7 @@ import wtf.opal.event.impl.game.server.ServerDisconnectEvent;
 import wtf.opal.event.subscriber.IEventSubscriber;
 import wtf.opal.event.subscriber.Subscribe;
 import wtf.opal.utility.misc.time.Stopwatch;
+import wtf.opal.utility.render.ColorUtility;
 
 import static org.lwjgl.nanovg.NanoVG.*;
 import static org.lwjgl.nanovg.NanoVGGL3.NVG_IMAGE_NODELETE;
@@ -161,7 +162,7 @@ public final class SessionInfoElement implements IOverlayElement, IEventSubscrib
                     x + width / 2F,
                     y + padding,
                     headerSize,
-                    0xFFEDEDED,
+                    ColorUtility.getHudTextColor(1.0F),
                     false,
                     NVG_ALIGN_CENTER | NVG_ALIGN_TOP
             );
@@ -179,8 +180,8 @@ public final class SessionInfoElement implements IOverlayElement, IEventSubscrib
             final float avatarY = contentTop + Math.max(0.0F, (contentH - avatarSize) * 0.5F);
 
             // Left block
-            MEDIUM.drawString(durationLabel, leftX, contentY, labelSize, 0xFFBFC2C8, false, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
-            BOLD.drawString(durationValue, leftX, contentY + labelH + 2F, valueSize, -1, false, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+            MEDIUM.drawString(durationLabel, leftX, contentY, labelSize, ColorUtility.getHudMutedTextColor(0.92F), false, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+            BOLD.drawString(durationValue, leftX, contentY + labelH + 2F, valueSize, ColorUtility.getHudTextColor(1.0F), false, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
 
             // Avatar (right)
             final int skinGlId = getLocalSkinGlId();

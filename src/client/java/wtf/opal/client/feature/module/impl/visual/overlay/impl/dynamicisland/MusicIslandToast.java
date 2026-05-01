@@ -73,8 +73,8 @@ public final class MusicIslandToast implements IslandTrigger, ExpiringIslandTrig
         NVGRenderer.roundedRect(posX + 3.0F, posY + 3.0F, width - 6.0F, height - 6.0F, 13.0F, 0x18000000);
 
         NVGRenderer.roundedRect(posX + padding, posY + (height - iconSize) * 0.5F, iconSize, iconSize, 5.0F, ColorUtility.applyOpacity(accent, 76));
-        TITLE_FONT.drawString(prefix, titleX, titleY, titleSize, -1, false, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
-        BODY_FONT.drawString(this.message, titleX, bodyY, bodySize, 0xFFF0F0F0, false, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+        TITLE_FONT.drawString(prefix, titleX, titleY, titleSize, ColorUtility.getHudTextColor(1.0F), false, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+        BODY_FONT.drawString(this.message, titleX, bodyY, bodySize, ColorUtility.getHudMutedTextColor(0.95F), false, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
 
         NVGRenderer.roundedRect(posX + width - 7.0F, posY + 7.0F, 3.0F, height - 14.0F, 2.0F, accent);
     }

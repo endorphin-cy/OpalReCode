@@ -129,7 +129,7 @@ public final class MusicInfoElement implements IOverlayElement {
                 return;
             }
 
-            HEADER_FONT.drawString(header, x + padding, y + padding, headerSize, 0xFFFFFFFF, false, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+            HEADER_FONT.drawString(header, x + padding, y + padding, headerSize, ColorUtility.getHudTextColor(1.0F), false, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
             NVGRenderer.rect(x + padding, y + padding + headerH + 3.0F, width - (padding * 2.0F), 1.0F, 0x44FFFFFF);
 
             final float contentTop = y + padding + headerH + dividerGap;
@@ -144,8 +144,8 @@ public final class MusicInfoElement implements IOverlayElement {
             final float metaY = cy + titleH + lineGap;
             cy = metaY;
 
-            drawLocalizedTextBold(title, textX, titleY, titleSize, 0xFFFFFFFF);
-            drawLocalizedTextBold(meta, textX, metaY, bodySize, 0xFFFFFFFF);
+            drawLocalizedTextBold(title, textX, titleY, titleSize, ColorUtility.getHudTextColor(1.0F));
+            drawLocalizedTextBold(meta, textX, metaY, bodySize, ColorUtility.getHudMutedTextColor(0.95F));
 
             cy += bodyH;
 
@@ -153,7 +153,7 @@ public final class MusicInfoElement implements IOverlayElement {
                 cy += lineGap;
                 final float timeY = cy;
                 final float timeWidth = TIME_FONT.getStringWidth(time, timeSize);
-                drawBold(TIME_FONT, time, x + width - padding - timeWidth, timeY, timeSize, 0xFFFFFFFF);
+                drawBold(TIME_FONT, time, x + width - padding - timeWidth, timeY, timeSize, ColorUtility.getHudMutedTextColor(0.95F));
                 cy += timeSize;
             }
 
@@ -189,12 +189,12 @@ public final class MusicInfoElement implements IOverlayElement {
 
             if (showLyrics && !lyricPrimary.isBlank()) {
                 cy += 2.0F;
-                drawLocalizedTextBold(lyricPrimary, textX, cy, lyricSize, 0xFFFFFFFF);
+                drawLocalizedTextBold(lyricPrimary, textX, cy, lyricSize, ColorUtility.getHudTextColor(1.0F));
                 cy += lyricSize;
 
                 if (showSecondary && !lyricSecondary.isBlank()) {
                     cy += 1.0F;
-                    drawLocalizedTextBold(lyricSecondary, textX, cy, lyricSecondarySize, 0xFFFFFFFF);
+                    drawLocalizedTextBold(lyricSecondary, textX, cy, lyricSecondarySize, ColorUtility.getHudMutedTextColor(0.92F));
                 }
             }
         });
@@ -223,7 +223,7 @@ public final class MusicInfoElement implements IOverlayElement {
             }
         }
 
-        TITLE_FONT.drawString("M", x + 7.5F, y + 4.5F, 8.5F, 0xFFFFFFFF, false, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+        TITLE_FONT.drawString("M", x + 7.5F, y + 4.5F, 8.5F, ColorUtility.getHudTextColor(1.0F), false, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
     }
 
     private static String safeText(final String value, final String fallback) {

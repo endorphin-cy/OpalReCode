@@ -45,13 +45,14 @@ public class DefaultIsland implements IslandTrigger {
         final float dotY = cy - fpsDotD * 0.5f;
         // soft backing
         NVGRenderer.roundedRect(dotX, dotY, fpsDotD, fpsDotD, fpsDotD * 0.5f, ColorUtility.applyOpacity(0xFF000000, 0.18f));
-        NVGRenderer.roundedRect(dotX + 1.25f, dotY + 1.25f, fpsDotD - 2.5f, fpsDotD - 2.5f, (fpsDotD - 2.5f) * 0.5f, 0xFF2ECC71);
+        // Use theme color so the island "tracks" Overlay theme.
+        NVGRenderer.roundedRect(dotX + 1.25f, dotY + 1.25f, fpsDotD - 2.5f, fpsDotD - 2.5f, (fpsDotD - 2.5f) * 0.5f, ColorUtility.applyOpacity(ColorUtility.getClientTheme().first, 0.95f));
         font.drawString(
                 fpsText,
                 fpsStartX + fpsDotD + fpsDotGap,
                 cy,
                 textSize,
-                0xFFB7B7B7,
+                ColorUtility.getHudMutedTextColor(0.92f),
                 false,
                 org.lwjgl.nanovg.NanoVG.NVG_ALIGN_LEFT | org.lwjgl.nanovg.NanoVG.NVG_ALIGN_MIDDLE
         );
@@ -66,7 +67,7 @@ public class DefaultIsland implements IslandTrigger {
         }
 
         // Right time
-        font.drawString(timeText, posX + this.width - paddingX, cy, textSize, 0xFFB7B7B7, false, org.lwjgl.nanovg.NanoVG.NVG_ALIGN_RIGHT | org.lwjgl.nanovg.NanoVG.NVG_ALIGN_MIDDLE);
+        font.drawString(timeText, posX + this.width - paddingX, cy, textSize, ColorUtility.getHudMutedTextColor(0.92f), false, org.lwjgl.nanovg.NanoVG.NVG_ALIGN_RIGHT | org.lwjgl.nanovg.NanoVG.NVG_ALIGN_MIDDLE);
     }
 
 //    private NVGImageRenderer getAppropriateImage(double scaleFactor, boolean grayscale) {
