@@ -25,19 +25,36 @@ public class DefaultIsland implements IslandTrigger {
 
         final float textSize = 8.5f;
         final float paddingX = 10.0f;
+        final float fpsDotD = 7.0f;
+        final float fpsDotGap = 6.0f;
         final float gap = 10.0f;
         final float logoSize = 12.0f;
 
         final float fpsW = font.getStringWidth(fpsText, textSize);
         final float timeW = font.getStringWidth(timeText, textSize);
+        final float fpsBlockW = fpsDotD + fpsDotGap + fpsW;
 
         // Total width: pad + fps + gap + logo + gap + time + pad
-        this.width = paddingX + fpsW + gap + logoSize + gap + timeW + paddingX;
+        this.width = paddingX + fpsBlockW + gap + logoSize + gap + timeW + paddingX;
 
         final float cy = posY + (getIslandHeight() * 0.5f) + 0.25f;
 
-        // Left FPS
-        font.drawString(fpsText, posX + paddingX, cy, textSize, 0xFFB7B7B7, false, org.lwjgl.nanovg.NanoVG.NVG_ALIGN_LEFT | org.lwjgl.nanovg.NanoVG.NVG_ALIGN_MIDDLE);
+        // Left FPS (dot + value), left-aligned and vertically centered.
+        final float fpsStartX = posX + paddingX;
+        final float dotX = fpsStartX;
+        final float dotY = cy - fpsDotD * 0.5f;
+        // soft backing
+        NVGRenderer.roundedRect(dotX, dotY, fpsDotD, fpsDotD, fpsDotD * 0.5f, ColorUtility.applyOpacity(0xFF000000, 0.18f));
+        NVGRenderer.roundedRect(dotX + 1.25f, dotY + 1.25f, fpsDotD - 2.5f, fpsDotD - 2.5f, (fpsDotD - 2.5f) * 0.5f, 0xFF2ECC71);
+        font.drawString(
+                fpsText,
+                fpsStartX + fpsDotD + fpsDotGap,
+                cy,
+                textSize,
+                0xFFB7B7B7,
+                false,
+                org.lwjgl.nanovg.NanoVG.NVG_ALIGN_LEFT | org.lwjgl.nanovg.NanoVG.NVG_ALIGN_MIDDLE
+        );
 
         // Center logo
         final float logoX = posX + (this.width * 0.5f) - (logoSize * 0.5f);
