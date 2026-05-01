@@ -42,6 +42,7 @@ public final class NcpMaceKillModule extends Module {
     private double bounceStartY;
     private int lastAttackTick;
     private int lastBounceTick;
+    private int bouncesSent;
 
     public NcpMaceKillModule() {
         super("NcpMaceKill", "Helps landing mace hits by forcing fall state packets.", ModuleCategory.COMBAT);
@@ -116,6 +117,7 @@ public final class NcpMaceKillModule extends Module {
         bounceStartY = mc.player.getY();
         lastAttackTick = mc.player.age;
         lastBounceTick = 0;
+        bouncesSent = 0;
     }
 
     @Subscribe
@@ -147,6 +149,13 @@ public final class NcpMaceKillModule extends Module {
 
         performBouncePacket();
         lastBounceTick = mc.player.age;
+
+        // Spamming move packets after the hit is what tends to cause visible lag/rubberbanding.
+        // Keep the behavior to a single "nudge" per attack by default.
+        bouncesSent++;
+        if (bouncesSent >= 1) {
+            resetState();
+        }
     }
 
     private boolean isValidAttackWindow() {
@@ -177,7 +186,6 @@ public final class NcpMaceKillModule extends Module {
         );
 
         mc.getNetworkHandler().sendPacket(packet);
-        mc.player.onLanding();
     }
 
     private void switchToMace() {
@@ -221,5 +229,6 @@ public final class NcpMaceKillModule extends Module {
         bounceStartY = 0.0;
         lastAttackTick = 0;
         lastBounceTick = 0;
+        bouncesSent = 0;
     }
 }
