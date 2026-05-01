@@ -95,6 +95,7 @@ public final class OpalClient {
                     new VelocityModule(),
                     new AutoHeadModule(),
                     new NcpMaceKillModule(),
+                    new AutoCrystalModule(),
                     // Visual
                     new ClickGUIModule(),
                     new FullBrightModule(),
