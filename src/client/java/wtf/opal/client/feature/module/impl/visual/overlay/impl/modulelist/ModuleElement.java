@@ -30,8 +30,8 @@ public final class ModuleElement implements Comparable<ModuleElement> {
     private static final float GAP = 5.0F;
     private static final float PILL_PAD_X = 8.0F;
     // User requested smaller rounding on ModuleList items.
-    private static final float PILL_RADIUS = 6.0F;
-    private static final float CIRCLE_RADIUS = 6.0F;
+    private static final float PILL_RADIUS = 5.0F;
+    private static final float CIRCLE_RADIUS = 5.0F;
     private static final float TEXT_SIZE = 8.0F;
     private static final float ICON_SIZE = 11.0F;
 

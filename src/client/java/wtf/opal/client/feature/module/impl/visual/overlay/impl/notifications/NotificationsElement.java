@@ -48,7 +48,6 @@ public final class NotificationsElement implements IOverlayElement {
         final float padding = 3;
         final float height = 21;
         final float iconSize = 14;
-        final float iconOffset = iconSize + padding;
         final float xOffset = this.settings.getXOffset();
         final float yOffset = this.settings.getYOffset();
         final Window window = mc.getWindow();
@@ -59,9 +58,13 @@ public final class NotificationsElement implements IOverlayElement {
             final Notification notification = notifications.get(i);
             final Animation animation = animations.computeIfAbsent(notification, n -> new Animation(Easing.EASE_OUT_EXPO, 400));
 
+            final String iconTexturePath = notification.getType().getIconTexturePath();
+            final boolean usesToggleIcon = iconTexturePath != null;
+            final float iconAreaW = usesToggleIcon ? 17.0F : (iconSize + padding);
+
             final float width = Math.max(
                     100,
-                    iconOffset + Math.max(
+                    iconAreaW + Math.max(
                             TITLE_FONT.getStringWidth(notification.getTitle(), 7) + (padding * 4),
                             DESCRIPTION_FONT.getStringWidth(notification.getDescription(), 7.5F)
                     )
@@ -87,26 +90,28 @@ public final class NotificationsElement implements IOverlayElement {
             NVGRenderer.roundedRectVaryingGradient(x + 0.5F, y + height - 4, (width - 0.5F) * progress, 4, 0, 0, progress > 0.95F ? 4 : 0, 4, Color.BITMASK, ColorUtility.applyOpacity(iconColor, 0.25F), 90);
             nvgShapeAntiAlias(VG, true);
 
-            NVGRenderer.roundedRect(x + padding - 0.5F, y + padding / 2 + 0.5F, iconOffset, iconOffset, 2.75F, ColorUtility.applyOpacity(ColorUtility.darker(iconColor, 0.6F), 0.5F));
+            if (usesToggleIcon) {
+                final float toggleW = 16.0F;
+                final float toggleH = 9.0F;
+                final float ix = x + padding + 0.5F;
+                final float iy = y + (height - toggleH) * 0.5F;
 
-            // Module tips can use texture icons (enabled/disabled) for better readability.
-            final String iconTexturePath = notification.getType().getIconTexturePath();
-            if (iconTexturePath != null) {
+                // Small pill behind the toggle icon (avoid the large square).
+                NVGRenderer.roundedRect(ix - 1.0F, iy - 1.0F, toggleW + 2.0F, toggleH + 2.0F, 3.5F,
+                        ColorUtility.applyOpacity(ColorUtility.darker(iconColor, 0.6F), 0.30F));
+
                 final NVGImageRenderer img = ImageRepository.getImage(iconTexturePath, 0);
                 if (img != null) {
-                    // Keep aspect; these toggle icons are wider than tall.
-                    final float toggleW = 15.0F;
-                    final float toggleH = 8.0F;
-                    final float ix = x + padding - 0.5F + (iconOffset - toggleW) * 0.5F;
-                    final float iy = y + padding / 2 + 0.5F + (iconOffset - toggleH) * 0.5F;
                     img.drawImage(ix, iy, toggleW, toggleH);
                 }
             } else {
+                final float iconOffset = iconSize + padding;
+                NVGRenderer.roundedRect(x + padding - 0.5F, y + padding / 2 + 0.5F, iconOffset, iconOffset, 2.75F, ColorUtility.applyOpacity(ColorUtility.darker(iconColor, 0.6F), 0.5F));
                 ICON_FONT.drawString(notification.getType().getIcon(), x + padding + 1.25F, y + (padding * 3) + iconOffset / 2, iconSize, iconColor);
             }
 
-            TITLE_FONT.drawString(notification.getTitle(), x + (padding * 2) + iconOffset, y + (padding * 3), 7, -1);
-            DESCRIPTION_FONT.drawString(notification.getDescription(), x + (padding * 2) + iconOffset, y + (padding * 3) + 7.5F, 6.5F, 0xFFAAAAAA);
+            TITLE_FONT.drawString(notification.getTitle(), x + (padding * 2) + iconAreaW, y + (padding * 3), 7, -1);
+            DESCRIPTION_FONT.drawString(notification.getDescription(), x + (padding * 2) + iconAreaW, y + (padding * 3) + 7.5F, 6.5F, 0xFFAAAAAA);
 
             if (notification.hasExpired() && animation.getValue() == scaledWidth + xOffset) {
                 notifications.remove(notification);
