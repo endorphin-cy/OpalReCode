@@ -34,6 +34,7 @@ public final class NcpMaceKillModule extends Module {
     private final NumberProperty minFallDistance = new NumberProperty("Min fall dist", 1.5, 0.5, 6.0, 0.1);
     private final NumberProperty bounceIntervalTicks = new NumberProperty("Bounce interval", 2, 1, 5, 1);
     private final NumberProperty timeoutTicks = new NumberProperty("Timeout", 200, 40, 400, 5);
+    private final NumberProperty bounceCount = new NumberProperty("Bounce count", 6, 1, 20, 1);
 
     private boolean killAuraWasEnabled;
     private int previousSlot = -1;
@@ -46,7 +47,7 @@ public final class NcpMaceKillModule extends Module {
 
     public NcpMaceKillModule() {
         super("NcpMaceKill", "Helps landing mace hits by forcing fall state packets.", ModuleCategory.COMBAT);
-        addProperties(autoSwitch, bounce, autoKillAura, minFallDistance, bounceIntervalTicks, timeoutTicks);
+        addProperties(autoSwitch, bounce, autoKillAura, minFallDistance, bounceIntervalTicks, bounceCount, timeoutTicks);
     }
 
     @Override
@@ -150,10 +151,9 @@ public final class NcpMaceKillModule extends Module {
         performBouncePacket();
         lastBounceTick = mc.player.age;
 
-        // Spamming move packets after the hit is what tends to cause visible lag/rubberbanding.
-        // Keep the behavior to a single "nudge" per attack by default.
         bouncesSent++;
-        if (bouncesSent >= 1) {
+        // Let users intentionally "lag back" by sending a short burst of packets post-hit.
+        if (bouncesSent >= bounceCount.getValue().intValue()) {
             resetState();
         }
     }
