@@ -1,22 +1,13 @@
 package wtf.opal.client.feature.module.impl.visual.overlay.impl.dynamicisland.preset;
 
-import com.ibm.icu.impl.Pair;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.client.network.ServerInfo;
-import wtf.opal.client.Constants;
-import wtf.opal.client.OpalClient;
-import wtf.opal.client.ReleaseInfo;
 import wtf.opal.client.feature.helper.impl.LocalDataWatch;
-import wtf.opal.client.feature.helper.impl.server.KnownServer;
-import wtf.opal.client.feature.module.impl.visual.overlay.OverlayModule;
 import wtf.opal.client.feature.module.impl.visual.overlay.impl.dynamicisland.IslandTrigger;
 import wtf.opal.client.renderer.NVGRenderer;
 import wtf.opal.client.renderer.image.NVGImageRenderer;
 import wtf.opal.client.renderer.repository.FontRepository;
 import wtf.opal.client.renderer.repository.ImageRepository;
 import wtf.opal.client.renderer.text.NVGTextRenderer;
-import wtf.opal.utility.render.ClientTheme;
 import wtf.opal.utility.render.ColorUtility;
 
 import static wtf.opal.client.Constants.mc;
@@ -26,100 +17,39 @@ public class DefaultIsland implements IslandTrigger {
 
     @Override
     public void renderIsland(DrawContext context, float posX, float posY, float width, float height, float progress) {
-        final NVGTextRenderer titleFont = FontRepository.getFont("productsans-bold");
-        final NVGTextRenderer footerFont = FontRepository.getFont("productsans-medium");
+        final NVGTextRenderer font = FontRepository.getFont("productsans-medium");
 
-        final String opalText = ReleaseInfo.NAME;
-        final String releaseType = ReleaseInfo.CHANNEL.toString();
-        final String releaseVersion = "v" + ReleaseInfo.VERSION;
+        // Requested layout: left FPS, center logo, right system time (like iOS Dynamic Island).
+        final String fpsText = String.valueOf(mc.getCurrentFps());
+        final String timeText = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
 
-        String serverAddress = "singleplayer";
-        String serverPing = "0 ms";
+        final float textSize = 8.5f;
+        final float paddingX = 10.0f;
+        final float gap = 10.0f;
+        final float logoSize = 12.0f;
 
-        if (mc.getNetworkHandler() != null) {
-            final ServerInfo serverInfo = mc.getNetworkHandler().getServerInfo();
-            if (serverInfo != null) {
-                final KnownServer currentKnownServer = LocalDataWatch.get().getKnownServerManager().getCurrentServer();
+        final float fpsW = font.getStringWidth(fpsText, textSize);
+        final float timeW = font.getStringWidth(timeText, textSize);
 
-                serverAddress = currentKnownServer != null && currentKnownServer.getProxyServer() != null
-                        ? currentKnownServer.getProxyServer().getName().toLowerCase()
-                        : serverInfo.address.toLowerCase();
+        // Total width: pad + fps + gap + logo + gap + time + pad
+        this.width = paddingX + fpsW + gap + logoSize + gap + timeW + paddingX;
 
-                serverAddress = serverAddress.length() > 20
-                        ? serverAddress.substring(0, 20 - 3) + "..."
-                        : serverAddress;
+        final float cy = posY + (getIslandHeight() * 0.5f) + 0.25f;
 
-                long latency = 0;
+        // Left FPS
+        font.drawString(fpsText, posX + paddingX, cy, textSize, 0xFFB7B7B7, false, org.lwjgl.nanovg.NanoVG.NVG_ALIGN_LEFT | org.lwjgl.nanovg.NanoVG.NVG_ALIGN_MIDDLE);
 
-                final PlayerListEntry playerListEntry = mc.getNetworkHandler().getPlayerListEntry(mc.getSession().getUuidOrNull());
-                if (playerListEntry != null) {
-                    latency = playerListEntry.getLatency();
-                }
-
-                if (latency < 2) {
-                    latency = serverInfo.ping;
-                }
-
-                serverPing = latency + " ms";
-            }
+        // Center logo
+        final float logoX = posX + (this.width * 0.5f) - (logoSize * 0.5f);
+        final float logoY = posY + (getIslandHeight() - logoSize) * 0.5f;
+        final NVGImageRenderer icon = getAppropriateImage(mc.getWindow().getScaleFactor());
+        if (icon != null) {
+            // Draw as square to preserve aspect.
+            icon.drawImage(logoX, logoY, logoSize, logoSize, ColorUtility.applyOpacity(0xFFFFFFFF, 0.90f));
         }
 
-        final float titleTextSize = 11.5f;
-        final float secondaryTextSize = 7;
-        final float footerTextSize = 6;
-
-        final float releaseInfoWidth = Math.max(
-                titleFont.getStringWidth(releaseType, secondaryTextSize),
-                footerFont.getStringWidth(releaseVersion, footerTextSize)
-        );
-
-        this.width = 14 + titleFont.getStringWidth(opalText, titleTextSize) + releaseInfoWidth + titleFont.getStringWidth(serverAddress, secondaryTextSize) + 35;
-
-        final ClientTheme theme = OpalClient.getInstance().getModuleRepository().getModule(OverlayModule.class).getThemeMode().getValue();
-        final Pair<Integer, Integer> colors = theme.getColors();
-
-        final boolean grayscale = theme != ClientTheme.OPAL;
-        final NVGImageRenderer iconRenderer = this.getAppropriateImage(mc.getWindow().getScaleFactor(), grayscale);
-
-//        final String[] variable = ClientSocket.getInstance().getVariableCache().getString("Release Version").split("_");
-//        if (grayscale) {
-//            final int interpolatedColor = ColorUtility.interpolateColorsBackAndForth(Integer.parseInt(variable[4]), 1, colors.second, colors.first);
-//            iconRenderer.drawImage(posX + Integer.parseInt(variable[1]), posY + Integer.parseInt(variable[0]), 16, 16, ColorUtility.brighter(interpolatedColor, 0.2F));
-//        } else {
-//            iconRenderer.drawImage(posX + Integer.parseInt(variable[1]), posY + Integer.parseInt(variable[0]), ClientSocket.getInstance().getVariableCache().getInt("PostGres Error"), 16);
-//        }
-
-        final int xOffset = 10;
-        final int yOffset = 5;
-        final String version = ReleaseInfo.VERSION;
-
-        final int baseYOffset = 5;
-        final int baseXOffset = 10;
-        final float dividerHeight = 17.5f;
-        final float textSpacing = 1.5f;
-        final int colorIndex = 5;
-
-        if (grayscale) {
-            final int interpolatedColor = ColorUtility.interpolateColorsBackAndForth(colorIndex, 1, colors.second, colors.first);
-            iconRenderer.drawImage(posX + baseXOffset - 4, posY + baseYOffset + 1.5F, 16, 16, ColorUtility.brighter(interpolatedColor, 0.2F));
-        } else {
-            iconRenderer.drawImage(posX + baseXOffset - 4, posY + baseYOffset + 1.5F, 16, 16);
-        }
-
-        final float textStart = posX + 26.5f - 2;
-        titleFont.drawGradientString(opalText, textStart, posY + baseYOffset + 2.5F + baseXOffset, titleTextSize, colors.second, colors.first);
-
-        final float releaseTypeStart = textStart + titleFont.getStringWidth(opalText, titleTextSize) + 3.3f + 1;
-        NVGRenderer.rect(releaseTypeStart, posY + dividerHeight / 1.5f - 2F, 0.75F, 10, ColorUtility.MUTED_COLOR);
-
-        titleFont.drawString(releaseType, releaseTypeStart + textSpacing + 2, posY + dividerHeight / 1.3f + 1.0F, secondaryTextSize, -1);
-        footerFont.drawString(releaseVersion, releaseTypeStart + textSpacing + 2, posY + 19.5f + 1.0F, footerTextSize, ColorUtility.MUTED_COLOR);
-
-        final float serverIPStart = releaseTypeStart + textSpacing + releaseInfoWidth + 3.3f;
-        NVGRenderer.rect(serverIPStart + 1, posY + dividerHeight / 1.5f - 2F, 0.75F, 10, ColorUtility.MUTED_COLOR);
-
-        titleFont.drawString(serverAddress, serverIPStart + textSpacing + 3, posY + dividerHeight / 1.3f + 1F, secondaryTextSize, -1);
-        footerFont.drawString(serverPing, serverIPStart + textSpacing + 3, posY + 19.5f + 1F, footerTextSize, ColorUtility.MUTED_COLOR);
+        // Right time
+        font.drawString(timeText, posX + this.width - paddingX, cy, textSize, 0xFFB7B7B7, false, org.lwjgl.nanovg.NanoVG.NVG_ALIGN_RIGHT | org.lwjgl.nanovg.NanoVG.NVG_ALIGN_MIDDLE);
     }
 
 //    private NVGImageRenderer getAppropriateImage(double scaleFactor, boolean grayscale) {
@@ -129,7 +59,7 @@ public class DefaultIsland implements IslandTrigger {
 //        return ImageRepository.getImage(String.format("window-icons/icon_%dx%d%s.png", size, size, suffix));
 //    }
 
-    private NVGImageRenderer getAppropriateImage(double scaleFactor, boolean grayscale) {
+    private NVGImageRenderer getAppropriateImage(double scaleFactor) {
         final int size = scaleFactor > 2 ? 128 : 32;
 
         return ImageRepository.getImage(String.format("window-icons/icon_%dx%d.png", size, size));
@@ -142,7 +72,7 @@ public class DefaultIsland implements IslandTrigger {
 
     @Override
     public float getIslandHeight() {
-        return 28;
+        return 18;
     }
 
     @Override
