@@ -5,7 +5,6 @@ import net.minecraft.item.MaceItem;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import wtf.opal.client.OpalClient;
 import wtf.opal.client.feature.helper.impl.LocalDataWatch;
-import wtf.opal.client.feature.helper.impl.player.slot.SlotHelper;
 import wtf.opal.client.feature.module.Module;
 import wtf.opal.client.feature.module.ModuleCategory;
 import wtf.opal.client.feature.module.impl.combat.killaura.KillAuraModule;
@@ -14,6 +13,7 @@ import wtf.opal.client.feature.module.property.impl.number.NumberProperty;
 import wtf.opal.event.impl.game.PostGameTickEvent;
 import wtf.opal.event.impl.game.player.interaction.AttackEvent;
 import wtf.opal.event.subscriber.Subscribe;
+import wtf.opal.mixin.ClientPlayerInteractionManagerAccessor;
 
 import static wtf.opal.client.Constants.mc;
 
@@ -76,6 +76,7 @@ public final class NcpMaceKillModule extends Module {
 
         if (previousSlot != -1 && mc.player != null) {
             mc.player.getInventory().setSelectedSlot(previousSlot);
+            syncSelectedSlot();
             previousSlot = -1;
         }
 
@@ -189,8 +190,8 @@ public final class NcpMaceKillModule extends Module {
             previousSlot = mc.player.getInventory().getSelectedSlot();
         }
 
-        // Use SlotHelper to avoid slot desync and allow other systems to hook selected slot cleanly.
-        SlotHelper.setCurrentItem(maceSlot).silence(SlotHelper.Silence.NONE);
+        mc.player.getInventory().setSelectedSlot(maceSlot);
+        syncSelectedSlot();
     }
 
     private int findMaceInHotbar() {
@@ -205,6 +206,14 @@ public final class NcpMaceKillModule extends Module {
 
     private boolean isHoldingMace() {
         return mc.player != null && mc.player.getMainHandStack().getItem() instanceof MaceItem;
+    }
+
+    private void syncSelectedSlot() {
+        if (mc.interactionManager == null) return;
+        try {
+            ((ClientPlayerInteractionManagerAccessor) mc.interactionManager).callSyncSelectedSlot();
+        } catch (Throwable ignored) {
+        }
     }
 
     private void resetState() {
