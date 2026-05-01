@@ -3,6 +3,7 @@ package wtf.opal.client.feature.module.impl.combat;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.MaceItem;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.util.math.Box;
 import wtf.opal.client.OpalClient;
 import wtf.opal.client.feature.helper.impl.LocalDataWatch;
 import wtf.opal.client.feature.module.Module;
@@ -35,19 +36,21 @@ public final class NcpMaceKillModule extends Module {
     private final NumberProperty bounceIntervalTicks = new NumberProperty("Bounce interval", 2, 1, 5, 1);
     private final NumberProperty timeoutTicks = new NumberProperty("Timeout", 200, 40, 400, 5);
     private final NumberProperty bounceCount = new NumberProperty("Bounce count", 6, 1, 20, 1);
+    private final NumberProperty preLandOffset = new NumberProperty("Preland offset", 0.06, 0.0, 0.5, 0.01);
 
     private boolean killAuraWasEnabled;
     private int previousSlot = -1;
 
     private boolean shouldBounce;
     private double bounceStartY;
+    private double preLandY;
     private int lastAttackTick;
     private int lastBounceTick;
     private int bouncesSent;
 
     public NcpMaceKillModule() {
         super("NcpMaceKill", "Helps landing mace hits by forcing fall state packets.", ModuleCategory.COMBAT);
-        addProperties(autoSwitch, bounce, autoKillAura, minFallDistance, bounceIntervalTicks, bounceCount, timeoutTicks);
+        addProperties(autoSwitch, bounce, autoKillAura, minFallDistance, bounceIntervalTicks, bounceCount, preLandOffset, timeoutTicks);
     }
 
     @Override
@@ -116,6 +119,7 @@ public final class NcpMaceKillModule extends Module {
 
         shouldBounce = true;
         bounceStartY = mc.player.getY();
+        preLandY = estimatePreLandY();
         lastAttackTick = mc.player.age;
         lastBounceTick = 0;
         bouncesSent = 0;
@@ -137,8 +141,8 @@ public final class NcpMaceKillModule extends Module {
             return;
         }
 
-        // Must be actually dropping.
-        if (mc.player.getY() >= bounceStartY - 0.10) {
+        // Must be actually dropping (or already below the pre-land target).
+        if (mc.player.getY() >= bounceStartY - 0.10 && mc.player.getY() > preLandY + 0.25) {
             resetState();
             return;
         }
@@ -148,7 +152,7 @@ public final class NcpMaceKillModule extends Module {
             return;
         }
 
-        performBouncePacket();
+        performBouncePacket(preLandY);
         lastBounceTick = mc.player.age;
 
         bouncesSent++;
@@ -170,10 +174,12 @@ public final class NcpMaceKillModule extends Module {
         return true;
     }
 
-    private void performBouncePacket() {
+    private void performBouncePacket(final double yTarget) {
         if (mc.player == null || mc.getNetworkHandler() == null) return;
 
-        final double bounceY = mc.player.getY() + 1.0E-9;
+        // Intentionally report a position slightly above the predicted landing height to encourage server correction
+        // back to "pre-landing" elevation (useful for lag-mace combo behavior on NCP-like checks).
+        final double bounceY = yTarget;
 
         final PlayerMoveC2SPacket.Full packet = new PlayerMoveC2SPacket.Full(
                 mc.player.getX(),
@@ -186,6 +192,34 @@ public final class NcpMaceKillModule extends Module {
         );
 
         mc.getNetworkHandler().sendPacket(packet);
+    }
+
+    private double estimatePreLandY() {
+        if (mc.player == null || mc.world == null) {
+            return mc.player != null ? mc.player.getY() : 0.0;
+        }
+
+        // Start from the current Y and scan down until collision would happen.
+        // This is not perfect, but it gives a stable "just before landing" height.
+        final Box base = mc.player.getBoundingBox();
+        double y = mc.player.getY();
+        final double maxScan = 6.0;
+        final double step = 0.05;
+
+        double scanned = 0.0;
+        while (scanned < maxScan) {
+            final double nextY = y - step;
+            final Box next = base.offset(0.0, nextY - y, 0.0);
+            final boolean collides = mc.world.getBlockCollisions(mc.player, next).iterator().hasNext();
+            if (collides) {
+                break;
+            }
+            y = nextY;
+            scanned += step;
+        }
+
+        final double offset = preLandOffset.getValue().doubleValue();
+        return y + Math.max(0.0, offset);
     }
 
     private void switchToMace() {
@@ -227,6 +261,7 @@ public final class NcpMaceKillModule extends Module {
     private void resetState() {
         shouldBounce = false;
         bounceStartY = 0.0;
+        preLandY = 0.0;
         lastAttackTick = 0;
         lastBounceTick = 0;
         bouncesSent = 0;
