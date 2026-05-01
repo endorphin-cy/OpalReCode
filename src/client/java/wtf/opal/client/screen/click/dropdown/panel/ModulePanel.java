@@ -84,8 +84,8 @@ public final class ModulePanel extends OpalPanelComponent {
             FontRepository.getFont(font).drawString(module.getName(), x + 6, y + 12.5F, 8, color);
 
             // Enabled/disabled toggle icon on the right (replaces text-only cue).
-            final float toggleW = 18F;
-            final float toggleH = 10F;
+            final float toggleW = 16F;
+            final float toggleH = 9F;
             final float toggleX = x + width - toggleW - 6F;
             final float toggleY = y + (20F - toggleH) * 0.5F;
             final NVGImageRenderer toggleTex = ImageRepository.getImage(module.isEnabled() ? TOGGLE_ENABLED_TEX : TOGGLE_DISABLED_TEX, 0);

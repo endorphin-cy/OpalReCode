@@ -7,7 +7,9 @@ import wtf.opal.client.feature.module.impl.visual.overlay.IOverlayElement;
 import wtf.opal.client.feature.module.impl.visual.overlay.OverlayModule;
 import wtf.opal.client.notification.Notification;
 import wtf.opal.client.renderer.NVGRenderer;
+import wtf.opal.client.renderer.image.NVGImageRenderer;
 import wtf.opal.client.renderer.repository.FontRepository;
+import wtf.opal.client.renderer.repository.ImageRepository;
 import wtf.opal.client.renderer.text.NVGTextRenderer;
 import wtf.opal.utility.render.ColorUtility;
 import wtf.opal.utility.render.animation.Animation;
@@ -86,7 +88,22 @@ public final class NotificationsElement implements IOverlayElement {
             nvgShapeAntiAlias(VG, true);
 
             NVGRenderer.roundedRect(x + padding - 0.5F, y + padding / 2 + 0.5F, iconOffset, iconOffset, 2.75F, ColorUtility.applyOpacity(ColorUtility.darker(iconColor, 0.6F), 0.5F));
-            ICON_FONT.drawString(notification.getType().getIcon(), x + padding + 1.25F, y + (padding * 3) + iconOffset / 2, iconSize, iconColor);
+
+            // Module tips can use texture icons (enabled/disabled) for better readability.
+            final String iconTexturePath = notification.getType().getIconTexturePath();
+            if (iconTexturePath != null) {
+                final NVGImageRenderer img = ImageRepository.getImage(iconTexturePath, 0);
+                if (img != null) {
+                    // Keep aspect; these toggle icons are wider than tall.
+                    final float toggleW = 15.0F;
+                    final float toggleH = 8.0F;
+                    final float ix = x + padding - 0.5F + (iconOffset - toggleW) * 0.5F;
+                    final float iy = y + padding / 2 + 0.5F + (iconOffset - toggleH) * 0.5F;
+                    img.drawImage(ix, iy, toggleW, toggleH);
+                }
+            } else {
+                ICON_FONT.drawString(notification.getType().getIcon(), x + padding + 1.25F, y + (padding * 3) + iconOffset / 2, iconSize, iconColor);
+            }
 
             TITLE_FONT.drawString(notification.getTitle(), x + (padding * 2) + iconOffset, y + (padding * 3), 7, -1);
             DESCRIPTION_FONT.drawString(notification.getDescription(), x + (padding * 2) + iconOffset, y + (padding * 3) + 7.5F, 6.5F, 0xFFAAAAAA);

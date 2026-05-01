@@ -83,8 +83,9 @@ public class Module implements IBindable, IPropertyListProvider, IEventSubscribe
         if (overlayModule.isEnabled()) {
             final NotificationSettings notificationSettings = overlayModule.getNotifications().getSettings();
             if (notificationSettings.isEnabled() && notificationSettings.isModuleToggleNotifications()) {
+                final NotificationType type = this.enabled ? NotificationType.MODULE_ENABLED : NotificationType.MODULE_DISABLED;
                 OpalClient.getInstance().getNotificationManager()
-                        .builder(NotificationType.INFO)
+                        .builder(type)
                         .duration(1000)
                         .title(this.name)
                         .description("Module " + (this.enabled ? "enabled." : "disabled."))
