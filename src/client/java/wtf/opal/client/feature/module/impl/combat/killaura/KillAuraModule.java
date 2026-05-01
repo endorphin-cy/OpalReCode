@@ -75,7 +75,7 @@ public final class KillAuraModule extends Module {
     @Subscribe
     public void onHandleInput(final MouseHandleInputEvent event) {
         final CurrentTarget target = this.targeting.getTarget();
-        if (target == null || mc.crosshairTarget == null || mc.crosshairTarget.getType() == HitResult.Type.MISS) {
+        if (target == null || mc.crosshairTarget == null) {
             if (!this.settings.getCpsProperty().isModernDelay()) {
                 final double closestDistance = this.targeting.getClosestDistance();
                 if (closestDistance <= this.settings.getSwingRange() && SwingDelay.isSwingAvailable(this.settings.getSwingCpsProperty()) && PlayerUtility.getBlockOver() == null) {
@@ -101,6 +101,22 @@ public final class KillAuraModule extends Module {
                 return;
             }
             mc.crosshairTarget = target.getRotations().hitResult();
+        }
+
+        // If we still don't have an entity hit (e.g. player isn't aiming), optionally do fake swings only.
+        if (mc.crosshairTarget.getType() == HitResult.Type.MISS) {
+            if (!this.settings.getCpsProperty().isModernDelay()) {
+                final double closestDistance = this.targeting.getClosestDistance();
+                if (closestDistance <= this.settings.getSwingRange() && SwingDelay.isSwingAvailable(this.settings.getSwingCpsProperty()) && PlayerUtility.getBlockOver() == null) {
+                    final MouseButton leftButton = MouseHelper.getLeftButton();
+                    leftButton.setPressed(true, RandomUtility.getRandomInt(2));
+                    if (this.settings.isHideFakeSwings()) {
+                        leftButton.setShowSwings(false);
+                    }
+                    this.settings.getSwingCpsProperty().resetClick();
+                }
+            }
+            return;
         }
 
         if (mc.crosshairTarget.getType() == HitResult.Type.ENTITY) {
