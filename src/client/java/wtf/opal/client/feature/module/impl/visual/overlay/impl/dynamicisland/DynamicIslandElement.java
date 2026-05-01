@@ -129,8 +129,10 @@ public final class DynamicIslandElement implements IOverlayElement, IEventSubscr
     }
 
     public void renderIslandBackground(float x, float y, float width, float height) {
-        NVGRenderer.roundedRect(x + 1, y + 1, width - 2, height - 2, 13, NVGRenderer.BLUR_PAINT);
-        NVGRenderer.roundedRect(x + 1, y + 1, width - 2, height - 2, 13, 0x80090909);
+        // Radius: clamp to half height so smaller islands don't look "over-rounded".
+        final float r = Math.min(13.0F, Math.max(0.0F, (height - 2.0F) * 0.5F));
+        NVGRenderer.roundedRect(x + 1, y + 1, width - 2, height - 2, r, NVGRenderer.BLUR_PAINT);
+        NVGRenderer.roundedRect(x + 1, y + 1, width - 2, height - 2, r, 0x80090909);
     }
 
     private final Animation xAnimation = new Animation(Easing.DYNAMIC_ISLAND, 250);
