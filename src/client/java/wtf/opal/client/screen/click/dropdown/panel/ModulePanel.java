@@ -10,7 +10,9 @@ import wtf.opal.client.binding.repository.BindRepository;
 import wtf.opal.client.binding.type.InputType;
 import wtf.opal.client.feature.module.Module;
 import wtf.opal.client.renderer.NVGRenderer;
+import wtf.opal.client.renderer.image.NVGImageRenderer;
 import wtf.opal.client.renderer.repository.FontRepository;
+import wtf.opal.client.renderer.repository.ImageRepository;
 import wtf.opal.client.renderer.text.NVGTextRenderer;
 import wtf.opal.client.screen.click.OpalPanelComponent;
 import wtf.opal.client.screen.click.dropdown.DropdownClickGUI;
@@ -26,6 +28,9 @@ import static org.lwjgl.nanovg.NanoVG.NVG_ALIGN_CENTER;
 import static org.lwjgl.nanovg.NanoVG.NVG_ALIGN_MIDDLE;
 
 public final class ModulePanel extends OpalPanelComponent {
+
+    private static final String TOGGLE_ENABLED_TEX = "textures/icon/enabled.png";
+    private static final String TOGGLE_DISABLED_TEX = "textures/icon/disabled.png";
 
     private final Module module;
 
@@ -78,6 +83,16 @@ public final class ModulePanel extends OpalPanelComponent {
 
             FontRepository.getFont(font).drawString(module.getName(), x + 6, y + 12.5F, 8, color);
 
+            // Enabled/disabled toggle icon on the right (replaces text-only cue).
+            final float toggleW = 18F;
+            final float toggleH = 10F;
+            final float toggleX = x + width - toggleW - 6F;
+            final float toggleY = y + (20F - toggleH) * 0.5F;
+            final NVGImageRenderer toggleTex = ImageRepository.getImage(module.isEnabled() ? TOGGLE_ENABLED_TEX : TOGGLE_DISABLED_TEX, 0);
+            if (toggleTex != null) {
+                toggleTex.drawImage(toggleX, toggleY, toggleW, toggleH);
+            }
+
             if (propertyProvider.isHasProperties() && !selectingBind && !DropdownClickGUI.displayingBinds) {
                 final String expandIcon = "\ue5cf";
                 final NVGTextRenderer iconFont = FontRepository.getFont("materialicons-regular");
@@ -85,7 +100,7 @@ public final class ModulePanel extends OpalPanelComponent {
                 final float iconWidth = iconFont.getStringWidth(expandIcon, iconSize);
                 NVGRenderer.rotate(
                         expandAnimation.getValue() * 180,
-                        x + width - 17,
+                        x + width - toggleW - 20F,
                         y + 4,
                         iconWidth,
                         iconSize,
@@ -104,7 +119,9 @@ public final class ModulePanel extends OpalPanelComponent {
             }
 
             if (keyString != null) {
-                FontRepository.getFont("productsans-medium").drawString(keyString, x + width - FontRepository.getFont(font).getStringWidth(keyString, 7) - 5, y + 12, 7, -1);
+                // Keep the bind label from overlapping the toggle.
+                final float keyW = FontRepository.getFont(font).getStringWidth(keyString, 7);
+                FontRepository.getFont("productsans-medium").drawString(keyString, x + width - toggleW - keyW - 10, y + 12, 7, -1);
             }
 
             if (expandAnimation.isFinished() && !isExpanded()) return;
