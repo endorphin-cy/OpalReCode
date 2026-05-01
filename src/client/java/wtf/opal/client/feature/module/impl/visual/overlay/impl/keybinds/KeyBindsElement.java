@@ -12,8 +12,6 @@ import wtf.opal.client.feature.module.property.impl.ScreenPositionProperty;
 import wtf.opal.client.renderer.NVGRenderer;
 import wtf.opal.client.renderer.repository.FontRepository;
 import wtf.opal.client.renderer.text.NVGTextRenderer;
-import wtf.opal.utility.render.ColorUtility;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -29,6 +27,7 @@ public final class KeyBindsElement implements IOverlayElement {
 
     private static final NVGTextRenderer TITLE_FONT = FontRepository.getFont("productsans-bold");
     private static final NVGTextRenderer ROW_FONT = FontRepository.getFont("productsans-medium");
+    private static final NVGTextRenderer ROW_BOLD_FONT = FontRepository.getFont("productsans-bold");
     private static final NVGTextRenderer ICON_FONT = FontRepository.getFont("materialicons-regular");
 
     private final KeyBindsSettings settings;
@@ -53,9 +52,10 @@ public final class KeyBindsElement implements IOverlayElement {
         final float radius = 10.0F;
         final float padding = 7.0F;
         final float headerSize = 11.5F;
+        final float headerGap = 4.0F;
+        final float dividerGap = 4.0F;
         final float rowSize = 9.0F;
         final float rowH = 14.0F;
-        final float listTopGap = 6.0F;
 
         final float headerH = TITLE_FONT.getStringHeight("A", headerSize);
         final float contentH = entries.size() * rowH;
@@ -70,7 +70,7 @@ public final class KeyBindsElement implements IOverlayElement {
         final float minWidth = 140.0F;
         final float gap = 16.0F;
         final float width = Math.max(minWidth, padding * 2.0F + nameW + gap + keyW);
-        final float height = padding * 2.0F + headerH + listTopGap + contentH;
+        final float height = padding * 2.0F + headerH + headerGap + dividerGap + contentH;
 
         pos.setWidth(width * scale);
         pos.setHeight(height * scale);
@@ -80,15 +80,20 @@ public final class KeyBindsElement implements IOverlayElement {
             NVGRenderer.roundedRect(x, y, width, height, radius, 0x80090909);
 
             // header
-            TITLE_FONT.drawString(header, x + width * 0.5F, y + padding + headerH * 0.5F + 0.5F, headerSize, 0xFFB7B7B7, false, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+            TITLE_FONT.drawString(header, x + width * 0.5F, y + padding + headerH * 0.5F + 0.5F, headerSize, 0xFFFFFFFF, false, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
 
             // small "keyboard" icon on the right
             ICON_FONT.drawString("\ue312", x + width - padding - 2.0F, y + padding + headerH * 0.5F + 0.5F, 10.5F, 0x55FFFFFF, false, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
 
-            float cy = y + padding + headerH + listTopGap + rowH * 0.5F;
+            // divider (SessionInfo style)
+            final float dividerY = y + padding + headerH + headerGap;
+            NVGRenderer.rect(x + padding, dividerY, width - (padding * 2.0F), 1.0F, 0x55FFFFFF);
+
+            float cy = dividerY + dividerGap + rowH * 0.5F;
             for (final Entry e : entries) {
-                ROW_FONT.drawString(e.name, x + padding, cy, rowSize, 0xFFB7B7B7, false, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-                ROW_FONT.drawString(e.key, x + width - padding, cy, rowSize, 0xFFB7B7B7, false, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
+                // Match SessionInfo vibe: label is softer gray; value is white/bold.
+                ROW_FONT.drawString(e.name, x + padding, cy, rowSize, 0xFFBFC2C8, false, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+                ROW_BOLD_FONT.drawString(e.key, x + width - padding, cy, rowSize, 0xFFFFFFFF, false, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
                 cy += rowH;
             }
         });
@@ -131,4 +136,3 @@ public final class KeyBindsElement implements IOverlayElement {
     private record Entry(String name, String key) {
     }
 }
-
