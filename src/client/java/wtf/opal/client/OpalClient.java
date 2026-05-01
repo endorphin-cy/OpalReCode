@@ -140,6 +140,7 @@ public final class OpalClient {
                     // Utility
                     new FastUseModule(),
                     new NoFallModule(),
+                    new AutoLogModule(),
                     new ChestStealerModule(),
                     new InventoryManagerModule(),
                     new AutoArmorModule(),
