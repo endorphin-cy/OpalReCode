@@ -83,14 +83,14 @@ public final class ModulePanel extends OpalPanelComponent {
 
             FontRepository.getFont(font).drawString(module.getName(), x + 6, y + 12.5F, 8, color);
 
-            // Enabled/disabled toggle icon on the right (replaces text-only cue).
-            final float toggleW = 14F;
-            final float toggleH = 8F;
-            final float toggleX = x + width - toggleW - 6F;
-            final float toggleY = y + (20F - toggleH) * 0.5F;
+            // Enabled/disabled toggle icon on the right.
+            // The assets are square (48x48). Draw them square to avoid aspect distortion.
+            final float toggleBox = 12F;
+            final float toggleX = x + width - toggleBox - 6F;
+            final float toggleY = y + (20F - toggleBox) * 0.5F;
             final NVGImageRenderer toggleTex = ImageRepository.getImage(module.isEnabled() ? TOGGLE_ENABLED_TEX : TOGGLE_DISABLED_TEX, 0);
             if (toggleTex != null) {
-                toggleTex.drawImage(toggleX, toggleY, toggleW, toggleH);
+                toggleTex.drawImage(toggleX, toggleY, toggleBox, toggleBox);
             }
 
             if (propertyProvider.isHasProperties() && !selectingBind && !DropdownClickGUI.displayingBinds) {
@@ -100,7 +100,7 @@ public final class ModulePanel extends OpalPanelComponent {
                 final float iconWidth = iconFont.getStringWidth(expandIcon, iconSize);
                 NVGRenderer.rotate(
                         expandAnimation.getValue() * 180,
-                        x + width - toggleW - 20F,
+                        x + width - toggleBox - 20F,
                         y + 4,
                         iconWidth,
                         iconSize,
@@ -121,7 +121,7 @@ public final class ModulePanel extends OpalPanelComponent {
             if (keyString != null) {
                 // Keep the bind label from overlapping the toggle.
                 final float keyW = FontRepository.getFont(font).getStringWidth(keyString, 7);
-                FontRepository.getFont("productsans-medium").drawString(keyString, x + width - toggleW - keyW - 10, y + 12, 7, -1);
+                FontRepository.getFont("productsans-medium").drawString(keyString, x + width - toggleBox - keyW - 10, y + 12, 7, -1);
             }
 
             if (expandAnimation.isFinished() && !isExpanded()) return;
