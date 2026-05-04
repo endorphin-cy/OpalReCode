@@ -157,7 +157,8 @@ public final class OpalClient {
                     new NoRotateModule(),
                     new SpammerModule(),
                     new PartySpamModule(),
-                    new FakePlayerModule()
+                    new FakePlayerModule(),
+                    new AutoKouZiModule()
             );
         }
 
